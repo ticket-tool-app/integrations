@@ -388,6 +388,7 @@ Body `{}`. Send when the plugin shuts down so lookups show "unavailable" straigh
 | 413    | `too_large`              | Body over 32 KB                                                            |
 | 429    | `rate_limited`           | Back off for a minute. Unsigned, except the signed `/link` and `/event` limits |
 | 429    | `too_many_polls`         | Three polls with this key are already open. Keep one poll at a time        |
+| 429    | `too_many_polls` with `reason: "key_in_use"` | The key is polling from another server's IP. Tell the owner each server needs its own key and wait 2 minutes |
 | 500    | `internal`               | A fault on Ticket Tool's side. Retry with backoff                          |
 | 503    | `unavailable`            | Retry with backoff                                                         |
 

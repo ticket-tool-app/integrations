@@ -21,6 +21,9 @@ M.PLAN_RETRY = 3600
 M.RATE_LIMIT_WAIT = 60
 -- A crashed server's poll lease lapses on Ticket Tool within 40 s.
 M.TOO_MANY_POLLS_MIN_WAIT = 15
+-- Long enough that a key shared by two servers isn't retried all day, short
+-- enough that a server moved to a new IP takes over soon after the old one stops.
+M.KEY_IN_USE_WAIT = 120
 M.ANSWER_BUDGET = 3
 M.KNOWN_PARTS = { profile = true, bans = true }
 M.ACTION_KINDS = { "message", "warn", "kick", "unban" }
@@ -413,6 +416,8 @@ function Client:onError(err)
 		self:wait(M.PLAN_RETRY)
 	elseif code == "rate_limited" then
 		self:failed("Ticket Tool is rate limiting this key; waiting a minute", M.RATE_LIMIT_WAIT + self.random() * 5)
+	elseif code == "too_many_polls" and err.body.reason == "key_in_use" then
+		self:failed("Key " .. key .. " is already connected from another server. Each server needs its own key: create one on the dashboard. Trying again in 2 minutes.", M.KEY_IN_USE_WAIT + self.random() * 15)
 	elseif code == "too_many_polls" then
 		local wait = self.backoff.next()
 		if wait < M.TOO_MANY_POLLS_MIN_WAIT then wait = M.TOO_MANY_POLLS_MIN_WAIT + self.random() * 5 end

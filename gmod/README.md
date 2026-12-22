@@ -119,6 +119,7 @@ Only what the [protocol](../spec/PROTOCOL.md) defines: for a lookup, the player'
 | Ticket Tool doesn't recognize this key | The key was rotated, revoked or mistyped. Copy the current key from the dashboard |
 | Key was made for a different game | Create a Garry's Mod key; a Minecraft or FiveM key won't work here |
 | The Discord server's plan doesn't include game lookups | Upgrade to Community or Pro; the addon checks again every hour |
+| Key … is already connected from another server | Two servers share this key. Create a key for each server on the dashboard |
 | Three polls are already open | The same key is in use on another server. Give each server its own key |
 | Can't reach Ticket Tool | Check the server can make outbound HTTPS requests to `dash.ticket-tool.app` |
 

@@ -30,6 +30,9 @@ export const PLAN_RETRY_MS = 60 * 60 * 1000;
 export const RATE_LIMIT_WAIT_MS = 60_000;
 // A crashed process's poll lease lapses on the server within 40 s.
 export const TOO_MANY_POLLS_MIN_WAIT_MS = 15_000;
+// Long enough that a key shared by two servers isn't retried all day, short
+// enough that a server moved to a new IP takes over soon after the old one stops.
+export const KEY_IN_USE_WAIT_MS = 120_000;
 
 export interface ClientOptions {
   /** The full integration key; only the derived signing secret is kept. */
@@ -339,6 +342,14 @@ export class TicketToolClient {
         );
         return false;
       case "too_many_polls": {
+        if (e.body.reason === "key_in_use") {
+          await this.#failed(
+            `Key ${this.key} is already connected from another server. Each server needs its own key: create one on the dashboard. Trying again in 2 minutes.`,
+            null,
+            KEY_IN_USE_WAIT_MS + Math.floor(this.#random() * 15_000),
+          );
+          return false;
+        }
         const wait = this.#backoff.next();
         await this.#failed(
           `Three polls are already open for key ${this.key}. ` +
