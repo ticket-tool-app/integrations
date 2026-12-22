@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/ticket-tool-app/integrations/compare/rust-v1.1.1...rust-v1.2.0) (2026-12-22)
+
+
+### Features
+
+* tell server owners when a newer plugin release is out ([254c053](https://github.com/ticket-tool-app/integrations/commit/254c0539ecdd4f662585c4939de20fa22f368207))
+* tell server owners when a newer plugin release is out ([b40186f](https://github.com/ticket-tool-app/integrations/commit/b40186f12f8c1745abc0ee0e3d6bd9eab54b6a73))
+
 ## [1.1.1](https://github.com/ticket-tool-app/integrations/compare/rust-v1.1.0...rust-v1.1.1) (2026-12-22)
 
 
