@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/ticket-tool-app/integrations/compare/fivem-v1.1.1...fivem-v1.2.0) (2026-12-22)
+
+
+### Features
+
+* tell server owners when a newer plugin release is out ([0ec33ce](https://github.com/ticket-tool-app/integrations/commit/0ec33ce400cbfaa6d50b019a201c3d77caa88be2))
+* tell server owners when a newer plugin release is out ([349cdd8](https://github.com/ticket-tool-app/integrations/commit/349cdd8656bfaeed93b38224688df65a89263d9c))
+
 ## [1.1.1](https://github.com/ticket-tool-app/integrations/compare/fivem-v1.1.0...fivem-v1.1.1) (2026-12-22)
 
 
