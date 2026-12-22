@@ -216,6 +216,17 @@ class TicketToolClientTest {
     }
 
     @Test
+    void waitsLongerWhenKeyIsOnAnotherServer() throws Exception {
+        server.override("/poll", r -> new Canned(429,
+                Map.of("ok", false, "error", "too_many_polls", "reason", "key_in_use"), true));
+        client = builder(profileHandler()).build();
+        client.start();
+        await(() -> !sleeps.isEmpty(), "a wait");
+        assertTrue(sleeps.get(0).compareTo(Duration.ofMinutes(2)) >= 0, "waited " + sleeps.get(0));
+        assertTrue(client.status().lastError().contains("already connected from another server"));
+    }
+
+    @Test
     void stopsForGoodOnInvalidKey() throws Exception {
         server.override("/hello", r -> new Canned(401, Map.of("ok", false, "error", "invalid_key"), false));
         client = builder(profileHandler()).build();

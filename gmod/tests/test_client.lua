@@ -243,6 +243,21 @@ return function(t)
 			t.ok(server.count("/poll") > n, "back to polling")
 		end },
 
+		{ "key_in_use waits 2 minutes and names the cause", function()
+			local server, c = setup()
+			server.overrides["/poll"] = function()
+				return 429, { ok = false, error = "too_many_polls", reason = "key_in_use" }, true
+			end
+			c:start()
+			run(1)
+			t.eq(server.count("/poll"), 1, "first poll")
+			run(110)
+			t.eq(server.count("/poll"), 1, "no poll inside 2 minutes")
+			run(30)
+			t.eq(server.count("/poll"), 2, "polls again after the wait")
+			t.ok(c:status().lastError:find("already connected from another server", 1, true), "message")
+		end },
+
 		{ "network errors back off 1, 2, 4 ... and reset on success", function()
 			local server, c = setup()
 			local fail = true

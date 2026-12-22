@@ -50,6 +50,9 @@ public final class TicketToolClient {
     static final Duration RATE_LIMIT_WAIT = Duration.ofMinutes(1);
     // A crashed process's poll lease lapses on the server within 40 s.
     static final Duration TOO_MANY_POLLS_MIN_WAIT = Duration.ofSeconds(15);
+    // Long enough that a key shared by two servers isn't retried all day, short
+    // enough that a server moved to a new IP takes over soon after the old one stops.
+    static final Duration KEY_IN_USE_WAIT = Duration.ofMinutes(2);
 
     private final PluginKey key;
     private final PluginInfo plugin;
@@ -351,6 +354,11 @@ public final class TicketToolClient {
             case "rate_limited" -> failed("Ticket Tool is rate limiting this key; waiting a minute", null,
                     RATE_LIMIT_WAIT.plusMillis(random.nextLong(5000)));
             case "too_many_polls" -> {
+                if ("key_in_use".equals(e.body().get("reason"))) {
+                    failed("Key " + key + " is already connected from another server. Each server needs its own key: create one on the dashboard. Trying again in 2 minutes.", null,
+                            KEY_IN_USE_WAIT.plusMillis(random.nextLong(15000)));
+                    break;
+                }
                 Duration wait = backoff.next();
                 failed("Three polls are already open for key " + key
                         + ". Is the same key in use on another server? Each server needs its own key.", null,

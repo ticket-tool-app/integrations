@@ -221,6 +221,20 @@ public sealed class ClientTests : IDisposable
     }
 
     [Fact]
+    public async Task WaitsLongerWhenKeyIsOnAnotherServer()
+    {
+        _server.Override("/poll", _ => new FakeTicketTool.Canned(429, new Dictionary<string, object>
+        {
+            ["ok"] = false, ["error"] = "too_many_polls", ["reason"] = "key_in_use",
+        }, true));
+        var client = Client();
+        client.Start();
+        await Await(() => _waits.Count >= 1, "a wait");
+        Assert.True(_waits.First() >= TimeSpan.FromMinutes(2));
+        Assert.Contains("already connected from another server", client.Status.LastError);
+    }
+
+    [Fact]
     public async Task WaitsAMinuteWhenRateLimited()
     {
         _server.Override("/poll", _ => FakeTicketTool.Canned.Error(429, "rate_limited", signed: false));
