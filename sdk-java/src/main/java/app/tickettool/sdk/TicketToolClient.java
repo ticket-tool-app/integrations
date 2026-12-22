@@ -55,6 +55,8 @@ public final class TicketToolClient {
     static final Duration KEY_IN_USE_WAIT = Duration.ofMinutes(2);
 
     private final PluginKey key;
+    // /hello repeats on every reconnect; say each update once per process.
+    private String updateNoted;
     private final PluginInfo plugin;
     private final RequestHandler handler;
     private final Supplier<List<String>> banProviders;
@@ -288,16 +290,22 @@ public final class TicketToolClient {
         while (running) {
             try {
                 if (needHello) {
-                    HelloReply reply = Messages.helloReply(transport.call("/hello",
+                    Map<String, Object> helloBody = transport.call("/hello",
                             Messages.hello(plugin, banProviders.get(),
                                     actionHandler == null ? List.of() : actions.get(),
                                     reportsEnabled.getAsBoolean()),
-                            CALL_TIMEOUT));
+                            CALL_TIMEOUT);
+                    HelloReply reply = Messages.helloReply(helloBody);
                     hello = reply;
                     needHello = false;
                     everConnected = true;
                     log.info("Connected to Ticket Tool as \"" + reply.keyName() + "\" for Discord server "
                             + (reply.serverName() == null ? reply.serverId() : reply.serverName()) + " (" + key + ")");
+                    String notice = Messages.updateNotice(helloBody, plugin.version());
+                    if (notice != null && !notice.equals(updateNoted)) {
+                        updateNoted = notice;
+                        log.warn(notice, null);
+                    }
                 }
                 Duration pollTimeout = Duration.ofSeconds(Math.max(35, hello.pollWaitSeconds() + 10));
                 lastPollAt = clock.instant();

@@ -258,6 +258,24 @@ return function(t)
 			t.ok(c:status().lastError:find("already connected from another server", 1, true), "message")
 		end },
 
+		{ "warns about a newer release once, however often it says hello", function()
+			local server, c, _, logText = setup()
+			server.overrides["/hello"] = function()
+				return 200, { ok = true, protocol = 1, key = { name = "Sandbox" }, server = { id = "1" },
+					poll = { waitSeconds = 25 },
+					update = { version = "9.9.9", url = "https://github.com/ticket-tool-app/integrations/releases/tag/gmod-v9.9.9" } }, true
+			end
+			c:start()
+			run(1)
+			c:refreshHello()
+			run(30)
+			t.ok(server.count("/hello") >= 2, "said hello twice")
+			local _, n = logText():gsub("warn: Version 9%.9%.9 of this addon is out %(you have 1%.2%.3%)", "")
+			t.eq(n, 1, "warned once")
+			local client = TicketToolLink.load("client")
+			t.eq(client.updateNotice({ update = { version = "1.0", url = "http://evil.example" } }, "1"), nil, "https only")
+		end },
+
 		{ "network errors back off 1, 2, 4 ... and reset on success", function()
 			local server, c = setup()
 			local fail = true
