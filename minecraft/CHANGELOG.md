@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/ticket-tool-app/integrations/compare/minecraft-v1.1.0...minecraft-v1.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* wait 2 minutes and say why when a key is on another server ([c3d04a8](https://github.com/ticket-tool-app/integrations/commit/c3d04a8cbfc8d74bdb9ba901116deae9383f56c9))
+* wait 2 minutes and say why when a key is on another server ([903aae6](https://github.com/ticket-tool-app/integrations/commit/903aae6f9ec9249a56830a8737672ed813380c94))
+
 ## [1.1.0](https://github.com/ticket-tool-app/integrations/compare/minecraft-v1.0.0...minecraft-v1.1.0) (2026-10-29)
 
 
