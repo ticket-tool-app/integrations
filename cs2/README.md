@@ -101,6 +101,7 @@ Network calls, the SimpleAdmin query and file reads run on background threads, s
 | No key set | Paste the key into `TicketToolLink.json` and run `css_ticketlink reload` |
 | Ticket Tool doesn't recognize this key | The key was rotated, revoked or mistyped. Copy the current key from the dashboard |
 | Paused: the Discord server's plan doesn't include game lookups | Upgrade to Community or Pro; the plugin checks again every hour |
+| Key … is already connected from another server | Two servers share this key. Create a key for each server on the dashboard |
 | Three polls are already open | The same key is in use on another server. Give each server its own key |
 | Can't reach Ticket Tool | Check the server can make outbound HTTPS requests to `dash.ticket-tool.app` |
 
