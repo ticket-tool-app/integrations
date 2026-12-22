@@ -98,6 +98,7 @@ Players who aren't online are answered from a small record the resource keeps in
 | Ticket Tool doesn't recognize this key | The key was rotated, revoked or mistyped. Copy the current key from the dashboard |
 | Key was made for a different game | Create a FiveM key; a Minecraft or Steam-game key won't work here |
 | The Discord server's plan doesn't include game lookups | Upgrade to Community or Pro; the resource checks again every hour |
+| Version … of this plugin is out | A newer release is published. Download it from the link in the message; nothing is broken meanwhile |
 | Key … is already connected from another server | Two servers share this key. Create a key for each server on the dashboard |
 | Three polls are already open | The same key is in use on another server. Give each server its own key |
 | Can't reach Ticket Tool | Check the server can make outbound HTTPS requests to `dash.ticket-tool.app` |
