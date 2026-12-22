@@ -45,6 +45,19 @@ namespace TicketTool.PluginSdk
             return body;
         }
 
+        /// <summary>The line to log when /hello reports a newer release, or null. Only https links are shown.</summary>
+        internal static string UpdateNotice(Dictionary<string, object> body, string current)
+        {
+            var update = JsonFields.Object(body, "update");
+            var version = JsonFields.String(update, "version");
+            var url = JsonFields.String(update, "url");
+            if (version == null || url == null || !url.StartsWith("https://", StringComparison.Ordinal)) return null;
+            return "Version " + Clip(version, 32) + " of this plugin is out (you have " + Clip(current, 32)
+                   + "). Download it from " + Clip(url, 200);
+        }
+
+        private static string Clip(string s, int max) => s.Length <= max ? s : s.Substring(0, max);
+
         internal static HelloReply HelloReply(Dictionary<string, object> body)
         {
             var key = JsonFields.Object(body, "key");

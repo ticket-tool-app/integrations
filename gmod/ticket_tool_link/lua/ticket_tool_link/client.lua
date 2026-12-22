@@ -315,6 +315,14 @@ local function str(v)
 	return type(v) == "string" and v or nil
 end
 
+-- The line to log when /hello reports a newer release, or nil. Only https links are shown.
+function M.updateNotice(body, current)
+	local version, url = str(field(body.update, "version")), str(field(body.update, "url"))
+	if not version or not url or url:sub(1, 8) ~= "https://" then return nil end
+	return string.format("Version %s of this addon is out (you have %s). Download it from %s",
+		version:sub(1, 32), tostring(current):sub(1, 32), url:sub(1, 200))
+end
+
 function M.parseHello(body)
 	local wait = tonumber(field(body.poll, "waitSeconds"))
 	return {
@@ -339,6 +347,12 @@ function Client:step()
 			self.everConnected = true
 			self.log.info(string.format('Connected to Ticket Tool as "%s" for Discord server %s (%s)',
 				self.hello.keyName or "?", self.hello.serverName or self.hello.serverId or "?", self.key.display))
+			-- /hello repeats on every reconnect; say each update once per process.
+			local notice = M.updateNotice(body, self.plugin.version)
+			if notice and notice ~= self.updateNoted then
+				self.updateNoted = notice
+				self.log.warn(notice)
+			end
 			self:step()
 		end)
 		return

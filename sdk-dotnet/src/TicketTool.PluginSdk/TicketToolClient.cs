@@ -115,6 +115,8 @@ namespace TicketTool.PluginSdk
         private volatile string _lastError;
         private DateTimeOffset? _lastErrorAt;
         private volatile HelloReply _hello;
+        // /hello repeats on every reconnect; say each update once per process.
+        private string _updateNoted;
         private DateTimeOffset? _lastPollAt;
         private long _answered;
         private int _failureStreak;
@@ -287,12 +289,14 @@ namespace TicketTool.PluginSdk
                     {
                         _needHello = false;
                         HelloReply reply;
+                        Dictionary<string, object> helloBody;
                         try
                         {
-                            reply = Messages.HelloReply(await _transport.CallAsync("/hello",
+                            helloBody = await _transport.CallAsync("/hello",
                                 Messages.Hello(_plugin, _banProviders(),
                                     _actionHandler == null ? null : _actions(), _reportsEnabled()),
-                                CallTimeout, stop).ConfigureAwait(false));
+                                CallTimeout, stop).ConfigureAwait(false);
+                            reply = Messages.HelloReply(helloBody);
                         }
                         catch (Exception)
                         {
@@ -303,6 +307,12 @@ namespace TicketTool.PluginSdk
                         _everConnected = true;
                         _log.Info("Connected to Ticket Tool as \"" + reply.KeyName + "\" for Discord server "
                                   + (reply.ServerName ?? reply.ServerId) + " (" + Key + ")");
+                        var notice = Messages.UpdateNotice(helloBody, _plugin.Version);
+                        if (notice != null && notice != _updateNoted)
+                        {
+                            _updateNoted = notice;
+                            _log.Warn(notice, null);
+                        }
                     }
                     var pollTimeout = TimeSpan.FromSeconds(Math.Max(35, _hello.PollWaitSeconds + 10));
                     _lastPollAt = _clock();

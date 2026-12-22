@@ -7,6 +7,17 @@ public class MessagesTests
             new RequestPlayer(null, steamId, null, "Josh"), include.Length == 0 ? new[] { "profile", "bans" } : include);
 
     [Fact]
+    public void BuildsAnUpdateNoticeOnlyFromAnHttpsLink()
+    {
+        const string url = "https://github.com/ticket-tool-app/integrations/releases/tag/rust-v1.1.0";
+        Assert.Equal("Version 1.1.0 of this plugin is out (you have 1.0.0). Download it from " + url,
+            Messages.UpdateNotice(Json.ParseObject("{\"update\":{\"version\":\"1.1.0\",\"url\":\"" + url + "\"}}"), "1.0.0"));
+        Assert.Null(Messages.UpdateNotice(Json.ParseObject("{}"), "1.0.0"));
+        Assert.Null(Messages.UpdateNotice(
+            Json.ParseObject("{\"update\":{\"version\":\"1.1.0\",\"url\":\"http://evil.example\"}}"), "1.0.0"));
+    }
+
+    [Fact]
     public void ReadsSteamAndDiscordIdentitiesFromPolls()
     {
         var body = Json.ParseObject("{\"ok\":true,\"requests\":[{\"id\":\"a\",\"type\":\"player.lookup\","

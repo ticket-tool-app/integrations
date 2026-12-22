@@ -227,6 +227,16 @@ class TicketToolClientTest {
     }
 
     @Test
+    void buildsAnUpdateNoticeOnlyFromAnHttpsLink() {
+        String url = "https://github.com/ticket-tool-app/integrations/releases/tag/minecraft-v1.1.0";
+        assertEquals("Version 1.1.0 of this plugin is out (you have 1.0.0). Download it from " + url,
+                Messages.updateNotice(Map.of("update", Map.of("version", "1.1.0", "url", url)), "1.0.0"));
+        assertNull(Messages.updateNotice(Map.of(), "1.0.0"));
+        assertNull(Messages.updateNotice(
+                Map.of("update", Map.of("version", "1.1.0", "url", "http://evil.example")), "1.0.0"));
+    }
+
+    @Test
     void stopsForGoodOnInvalidKey() throws Exception {
         server.override("/hello", r -> new Canned(401, Map.of("ok", false, "error", "invalid_key"), false));
         client = builder(profileHandler()).build();

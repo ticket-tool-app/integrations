@@ -118,6 +118,8 @@ export class TicketToolClient {
   #lastError: string | null = null;
   #lastErrorAt: Date | null = null;
   #hello: HelloReply | null = null;
+  // `/hello` repeats on every reconnect; say each update once per process.
+  #updateNoted: string | null = null;
   #lastPollAt: Date | null = null;
   #answered = 0;
   #failureStreak = 0;
@@ -263,8 +265,7 @@ export class TicketToolClient {
     while (this.#running) {
       try {
         if (this.#needHello) {
-          const reply = Messages.helloReply(
-            await this.#transport.call(
+          const helloBody = await this.#transport.call(
               "/hello",
               Messages.hello(
                 this.#plugin,
@@ -274,8 +275,8 @@ export class TicketToolClient {
               ),
               CALL_TIMEOUT_MS,
               this.#stop.signal,
-            ),
-          );
+            );
+          const reply = Messages.helloReply(helloBody);
           this.#hello = reply;
           this.#needHello = false;
           this.#everConnected = true;
@@ -283,6 +284,11 @@ export class TicketToolClient {
             `Connected to Ticket Tool as "${reply.keyName}" for Discord server ` +
               `${reply.serverName ?? reply.serverId} (${this.key})`,
           );
+          const notice = Messages.updateNotice(helloBody, this.#plugin.version);
+          if (notice && notice !== this.#updateNoted) {
+            this.#updateNoted = notice;
+            this.#log.warn(notice);
+          }
         }
         const pollTimeoutMs = Math.max(35, (this.#hello?.pollWaitSeconds ?? 25) + 10) * 1000;
         this.#lastPollAt = new Date(this.#clock());
