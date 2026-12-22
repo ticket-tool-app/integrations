@@ -51,6 +51,22 @@ final class Messages {
         return body;
     }
 
+    /** The line to log when {@code /hello} reports a newer release, or null. Only https links are shown. */
+    static String updateNotice(Map<String, Object> body, String current) {
+        Map<String, Object> update = JsonFields.object(body, "update");
+        String version = JsonFields.string(update, "version");
+        String url = JsonFields.string(update, "url");
+        if (version == null || url == null || !url.startsWith("https://")) {
+            return null;
+        }
+        return "Version " + clip(version, 32) + " of this plugin is out (you have " + clip(current, 32)
+                + "). Download it from " + clip(url, 200);
+    }
+
+    private static String clip(String s, int max) {
+        return s.length() <= max ? s : s.substring(0, max);
+    }
+
     static HelloReply helloReply(Map<String, Object> body) {
         Map<String, Object> key = JsonFields.object(body, "key");
         Map<String, Object> server = JsonFields.object(body, "server");

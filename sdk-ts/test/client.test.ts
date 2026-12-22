@@ -138,6 +138,17 @@ describe("TicketToolClient", () => {
     expect(c.status().clockOffsetSeconds).toBeLessThanOrEqual(1001);
   });
 
+  it("warns about a newer release once, however often it says hello", async () => {
+    fake.override("/hello", () => ok({ ok: true, protocol: 1, key: { name: "Survival" }, server: { id: "1" }, poll: { waitSeconds: 25 }, update: { version: "9.9.9", url: "https://github.com/ticket-tool-app/integrations/releases/tag/fivem-v9.9.9" } }));
+    const c = client();
+    c.start();
+    await until(() => logs.some((l) => l.includes("Connected to Ticket Tool")), "connected");
+    c.refreshHello();
+    await until(() => fake.calls("/hello").length >= 2, "second hello");
+    await until(() => logs.filter((l) => l.includes("Connected to Ticket Tool")).length >= 2, "reconnected");
+    expect(logs.filter((l) => l.startsWith("warn Version 9.9.9 of this plugin is out"))).toHaveLength(1);
+  });
+
   it("retries a stale timestamp only once", async () => {
     let calls = 0;
     fake.override("/hello", () => {

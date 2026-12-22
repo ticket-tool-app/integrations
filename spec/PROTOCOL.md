@@ -169,9 +169,15 @@ Send on start-up and after a config reload.
   "pluginType": "minecraft",
   "key": { "name": "Survival" },
   "server": { "id": "123456789012345678", "name": "My Discord server" },
-  "poll": { "waitSeconds": 25 }
+  "poll": { "waitSeconds": 25 },
+  "update": {
+    "version": "1.1.0",
+    "url": "https://github.com/ticket-tool-app/integrations/releases/tag/minecraft-v1.1.0"
+  }
 }
 ```
+
+`update` is there only when a newer release of this plugin is out. Log it once at start-up, for example `Ticket Tool Link 1.1.0 is available (you have 1.0.0): <url>`, and carry on: it is a notice, not an error. Ticket Tool compares plain `x.y.z` versions, so a development build such as `0.0.0-dev` is never told to update.
 
 `plugin.type` must match the key's plugin type, or the reply is `400 wrong_plugin_type` with the key's type in `expected`. A plugin that speaks a newer protocol reads `protocol` here and uses that version.
 
