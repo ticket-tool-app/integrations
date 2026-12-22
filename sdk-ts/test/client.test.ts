@@ -172,6 +172,15 @@ describe("TicketToolClient", () => {
     expect(sleeps[1]).toBeGreaterThanOrEqual(60000);
   });
 
+  it("waits 2 minutes and names the cause when the key is on another server", async () => {
+    fake.override("/poll", () => unsigned(429, "too_many_polls", { reason: "key_in_use" }));
+    const c = client();
+    c.start();
+    await until(() => sleeps.length >= 1, "a wait");
+    expect(sleeps[0]).toBeGreaterThanOrEqual(120_000);
+    expect(c.status().lastError).toContain("already connected from another server");
+  });
+
   it("stops for good on invalid_key and sends no goodbye", async () => {
     fake.override("/poll", () => unsigned(401, "invalid_key"));
     const c = client();

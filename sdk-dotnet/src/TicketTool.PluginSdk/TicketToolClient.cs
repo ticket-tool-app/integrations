@@ -83,6 +83,9 @@ namespace TicketTool.PluginSdk
         internal static readonly TimeSpan RateLimitWait = TimeSpan.FromMinutes(1);
         // A crashed process's poll lease lapses on the server within 40 s.
         internal static readonly TimeSpan TooManyPollsMinWait = TimeSpan.FromSeconds(15);
+        // Long enough that a key shared by two servers isn't retried all day, short
+        // enough that a server moved to a new IP takes over soon after the old one stops.
+        internal static readonly TimeSpan KeyInUseWait = TimeSpan.FromMinutes(2);
 
         private readonly PluginInfo _plugin;
         private readonly LookupHandler _handler;
@@ -363,6 +366,13 @@ namespace TicketTool.PluginSdk
                         RateLimitWait + Jitter(5000)).ConfigureAwait(false);
                     return false;
                 case "too_many_polls":
+                    object reason;
+                    if (e.Body.TryGetValue("reason", out reason) && (reason as string) == "key_in_use")
+                    {
+                        await FailedAsync("Key " + Key + " is already connected from another server. Each server needs its own key: create one on the dashboard. Trying again in 2 minutes.", null,
+                            KeyInUseWait + Jitter(15000)).ConfigureAwait(false);
+                        return false;
+                    }
                     TimeSpan wait = _backoff.Next();
                     await FailedAsync("Three polls are already open for key " + Key
                                       + ". Is the same key in use on another server? Each server needs its own key.",
