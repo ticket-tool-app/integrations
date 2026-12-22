@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/ticket-tool-app/integrations/compare/gmod-v1.1.1...gmod-v1.2.0) (2026-12-22)
+
+
+### Features
+
+* log once at start-up when a newer plugin release is out ([77f9b5b](https://github.com/ticket-tool-app/integrations/commit/77f9b5b4325c4cc33c5bae76b814f819943d1cc7))
+* log once at start-up when a newer plugin release is out ([bcad1c6](https://github.com/ticket-tool-app/integrations/commit/bcad1c66fcdf0071fb35dfc44d23f35a82f898f2))
+
 ## [1.1.1](https://github.com/ticket-tool-app/integrations/compare/gmod-v1.1.0...gmod-v1.1.1) (2026-12-22)
 
 
