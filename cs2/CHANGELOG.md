@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/ticket-tool-app/integrations/compare/cs2-v1.1.0...cs2-v1.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* wait 2 minutes and say why when a key is on another server ([4a2fb7f](https://github.com/ticket-tool-app/integrations/commit/4a2fb7fc5540c1ab863c51b271cdf9a5462c20d9))
+* wait 2 minutes and say why when a key is on another server ([34b4991](https://github.com/ticket-tool-app/integrations/commit/34b4991b09b527e7c8193136735ee9c826fe5884))
+
 ## [1.1.0](https://github.com/ticket-tool-app/integrations/compare/cs2-v1.0.0...cs2-v1.1.0) (2026-10-29)
 
 
