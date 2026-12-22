@@ -69,6 +69,18 @@ export function helloReply(body: Json): HelloReply {
   };
 }
 
+/**
+ * The line to log when `/hello` reports a newer release, or null. Only
+ * https links are shown, and versions are clipped like everything we print.
+ */
+export function updateNotice(body: Json, current: string): string | null {
+  const update = obj(body.update);
+  const version = str(update.version);
+  const url = str(update.url);
+  if (!version || !url || !url.startsWith("https://")) return null;
+  return `Version ${clip(version, 32)} of this plugin is out (you have ${clip(current, 32)}). Download it from ${clip(url, 200)}`;
+}
+
 /** Requests the SDK can act on; malformed entries are skipped, not fatal. */
 export function pollRequests(body: Json): LookupRequest[] {
   const out: LookupRequest[] = [];

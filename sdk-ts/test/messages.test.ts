@@ -95,6 +95,15 @@ describe("messages", () => {
     expect(Messages.helloReply({ poll: { waitSeconds: 999 } }).pollWaitSeconds).toBe(120);
   });
 
+  it("builds an update notice only from an https link", () => {
+    const update = { version: "1.1.0", url: "https://github.com/ticket-tool-app/integrations/releases/tag/fivem-v1.1.0" };
+    expect(Messages.updateNotice({ update }, "1.0.0")).toBe(
+      "Version 1.1.0 of this plugin is out (you have 1.0.0). Download it from https://github.com/ticket-tool-app/integrations/releases/tag/fivem-v1.1.0",
+    );
+    expect(Messages.updateNotice({}, "1.0.0")).toBeNull();
+    expect(Messages.updateNotice({ update: { ...update, url: "http://evil.example" } }, "1.0.0")).toBeNull();
+  });
+
   it("maps link errors", () => {
     expect(Messages.linkError(new ApiError(404, "invalid_code")).outcome).toBe("invalid_code");
     expect(Messages.linkError(new ApiError(503, "unavailable", { retryable: true })).outcome).toBe("unavailable");
