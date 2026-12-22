@@ -96,6 +96,7 @@ Network calls run on background threads, so the plugin never blocks a server fra
 | No key set | Paste the key into the config file and run `ticketlink reload` |
 | Ticket Tool doesn't recognize this key | The key was rotated, revoked or mistyped. Copy the current key from the dashboard |
 | Paused: the Discord server's plan doesn't include game lookups | Upgrade to Community or Pro; the plugin checks again every hour |
+| Version … of this plugin is out | A newer release is published. Download it from the link in the message; nothing is broken meanwhile |
 | Key … is already connected from another server | Two servers share this key. Create a key for each server on the dashboard |
 | Three polls are already open | The same key is in use on another server. Give each server its own key |
 | Can't reach Ticket Tool | Check the server can make outbound HTTPS requests to `dash.ticket-tool.app` |
