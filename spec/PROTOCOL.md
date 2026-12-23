@@ -183,6 +183,8 @@ Send on start-up and after a config reload.
 
 Send `/hello` again after a config reload, so the dashboard shows the actions and events that are on now.
 
+A key works from one game server at a time: the first to send `/hello` or `/poll` holds it while it polls and for 10 seconds after its last poll ends. A game server at another IP address gets `429 too_many_polls` with `reason: "key_in_use"` from `/hello`, the same answer `/poll` gives, and its `/hello` records nothing.
+
 ### POST /poll
 
 Body `{}`. Ticket Tool holds the request open for up to `poll.waitSeconds` (25) and replies as soon as there is something to do:
@@ -380,6 +382,8 @@ A link counts as verified only on the Discord server whose key reported it. A pl
 
 Body `{}`. Send when the plugin shuts down so lookups show "unavailable" straight away instead of after 40 seconds.
 
+It also frees the key at once, so another game server can take it without waiting out the 10 seconds. From a game server that doesn't hold the key it changes nothing.
+
 ## Errors
 
 | Status | `error`                  | What to do                                                                 |
@@ -394,7 +398,7 @@ Body `{}`. Send when the plugin shuts down so lookups show "unavailable" straigh
 | 413    | `too_large`              | Body over 32 KB                                                            |
 | 429    | `rate_limited`           | Back off for a minute. Unsigned, except the signed `/link` and `/event` limits |
 | 429    | `too_many_polls`         | Three polls with this key are already open. Keep one poll at a time        |
-| 429    | `too_many_polls` with `reason: "key_in_use"` | The key is polling from another server's IP. Tell the owner each server needs its own key and wait 2 minutes |
+| 429    | `too_many_polls` with `reason: "key_in_use"` | Another game server (a different IP address) holds the key. `/hello` and `/poll` both answer this. Tell the owner each server needs its own key, wait 2 minutes, then send the request again |
 | 500    | `internal`               | A fault on Ticket Tool's side. Retry with backoff                          |
 | 503    | `unavailable`            | Retry with backoff                                                         |
 
